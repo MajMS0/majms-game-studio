@@ -49,7 +49,7 @@ const CACHE={};
 function levels(g){if(CACHE[g])return CACHE[g];let result=[],seen=new Set();
  for(let id=1;id<=500;id++){let found=false;for(let attempt=0;attempt<2000;attempt++){let l=construct(g,id,attempt),fp=fingerprint(g,l);if(won(g,l,l.start)||seen.has(fp))continue;let s=clone(l.start);for(const a of l.solution){s=apply(g,l,s,a);if(s===null)break}if(s!==null&&won(g,l,s)){seen.add(fp);result.push(l);found=true;break}}
  if(!found)throw Error('Unable to construct '+g+' #'+id)}return CACHE[g]=result}
-function suggest(g,l,s,history){let p=clone(l.start);if(same(p,s))return l.solution[0];for(let k=0;k<l.solution.length;k++){p=apply(g,l,p,l.solution[k]);if(same(p,s))return l.solution[k+1]}
+function suggest(g,l,s,history){let p=clone(l.start),match=same(p,s)?0:-1;for(let k=0;k<l.solution.length;k++){p=apply(g,l,p,l.solution[k]);if(same(p,s))match=k+1}if(match>=0)return l.solution[match]
  if(g==='trails'){let goal=l.stars.find(a=>!s.collected.includes(a))??l.goal;let queue=[s.pos],parent=new Map([[s.pos,-1]]);for(let k=0;k<queue.length;k++)for(const y of l.edges[queue[k]])if(!parent.has(y)){parent.set(y,queue[k]);queue.push(y)}let p=goal;while(parent.get(p)!==s.pos&&parent.get(p)!==-1)p=parent.get(p);if(p!==s.pos)return {t:'move',from:s.pos,to:p}}
  return history.length?{undo:true}:null}
 if(typeof module!=='undefined')module.exports={GAMES,clone,same,apply,won,levels,suggest,fingerprint,neighbors};
